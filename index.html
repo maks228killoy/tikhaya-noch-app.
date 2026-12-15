@@ -3,92 +3,493 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#10121c">
 <title>Тихая ночь</title>
 <style>
+:root{--bg:#10121c;--card:#1b1e2c;--card2:#252a3b;--text:#f4f3fc;--muted:#999caf;--accent:#a99af7;--green:#91d6b1}
 *{box-sizing:border-box}
-body{margin:0;background:#10121c;color:#f5f5fa;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px}
-h1{font-size:30px;margin-bottom:5px}
-.sub{color:#9295a8}
-.card{background:#1b1e2c;border-radius:20px;padding:20px;margin:18px 0}
-.time{font-size:43px;font-weight:700;margin:15px 0}
-button{background:#8c82ed;color:white;border:0;padding:14px;border-radius:13px;font-size:16px;width:100%;margin-top:12px}
-input{background:#292d40;color:white;border:1px solid #444960;padding:12px;border-radius:10px;font-size:17px;width:100%;margin-top:10px}
-.stat{display:flex;justify-content:space-between;margin:13px 0;color:#c9cadd}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:22px 18px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:27px;margin:0}
+h2{font-size:21px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 10px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:19px;padding:18px;margin:14px 0}
+.hero{background:linear-gradient(145deg,#282445,#1b2032);padding:23px}
+.big{font-size:43px;font-weight:700;margin:13px 0}
+button{border:0;border-radius:13px;background:var(--accent);color:#171425;padding:14px 17px;font-size:15px;font-weight:650;cursor:pointer}
+button.secondary{background:var(--card2);color:var(--text)}
+button.danger{background:#633c4a;color:white}
+button:active{opacity:.8}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 15px;border-radius:11px;background:var(--card2);border:1px solid #41445a;color:white;font-size:16px}
+textarea{min-height:75px;resize:vertical}
+label{font-size:13px;color:#c4c5d3}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #343747;font-size:14px}
+.stat:last-child{border:0}
+.tag{display:inline-block;background:#34304e;color:#c6bbff;border-radius:20px;padding:6px 10px;font-size:12px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#171925;border-top:1px solid #303346;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.tab{background:none;color:var(--muted);font-size:11px;padding:7px 4px;flex:1;border-radius:9px}
+.tab span{display:block;font-size:21px;margin-bottom:4px}
+.tab.active{color:var(--accent);background:#29263e}
+.page{display:none}
+.page.active{display:block}
+.barwrap{height:125px;display:flex;align-items:end;justify-content:space-around;gap:7px;margin:20px 0 5px}
+.baritem{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.bar{background:linear-gradient(#b8a8ff,#7164c4);border-radius:7px 7px 2px 2px;min-height:3px;margin-bottom:8px}
+.tip{padding:14px;background:var(--card2);border-radius:13px;margin:10px 0}
+.tip p{margin:7px 0 0;font-size:14px;color:#c8c9d6}
+.record{background:var(--card2);padding:14px;border-radius:13px;margin:10px 0}
+.record button{padding:8px 11px;font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+#toast{position:fixed;bottom:90px;left:20px;right:20px;text-align:center;background:#34304e;padding:12px;border-radius:12px;display:none;z-index:10}
 </style>
 </head>
 <body>
-<h1>🌙 Тихая ночь</h1>
-<div class="sub" id="date"></div>
 
-<div class="card">
-<div class="sub">Текущее время</div>
-<div class="time" id="clock">00:00</div>
-<div class="sub">Пусть сегодня будет спокойная ночь.</div>
-</div>
+<header>
+ <div>
+  <h1>🌙 Тихая ночь</h1>
+  <div class="muted" id="today"></div>
+ </div>
+ <span class="tag">2.0</span>
+</header>
 
-<div class="card">
-<h3>🌙 План сна</h3>
-<label>Во сколько ложишься?</label>
-<input type="time" id="bed" value="23:00">
-<label>Во сколько просыпаешься?</label>
-<input type="time" id="wake" value="07:00">
-<button onclick="save()">Сохранить режим</button>
-</div>
+<!-- ГЛАВНАЯ -->
+<section class="page active" id="home">
+ <div class="card hero">
+  <div class="muted">Текущее время</div>
+  <div class="big" id="clock">00:00</div>
+  <div class="muted">Каждая хорошая ночь начинается с заботы о себе.</div>
+ </div>
 
-<div class="card">
-<h3>📊 Продолжительность сна</h3>
-<div class="time" id="duration">8 ч 00 мин</div>
-<div class="sub">Твоя запланированная продолжительность сна</div>
-</div>
+ <div class="card">
+  <h2>🌙 Твой режим</h2>
+  <div class="stat"><span>Отход ко сну</span><b id="homeBed">23:00</b></div>
+  <div class="stat"><span>Подъём</span><b id="homeWake">07:00</b></div>
+  <div class="stat"><span>Цель сна</span><b id="homeGoal">8 ч</b></div>
+  <button style="width:100%;margin-top:14px" onclick="showPage('settings')">Настроить режим</button>
+ </div>
 
-<div class="card">
-<h3>⏰ Напоминание</h3>
-<div class="sub">Время напоминания перед сном</div>
-<input type="number" id="reminder" value="30" min="0" max="180">
-<div class="sub">Минут до сна</div>
-<button onclick="notify()">Включить уведомления</button>
-</div>
+ <div class="card">
+  <h2>📖 Последняя запись</h2>
+  <div id="lastRecord" class="muted">Пока записей нет. Добавь первую ночь в дневнике.</div>
+  <button class="secondary" style="width:100%;margin-top:13px" onclick="showPage('diary')">Открыть дневник</button>
+ </div>
 
-<div class="card">
-<h3>✨ Совет на ночь</h3>
-<p id="tip">За час до сна постарайся снизить яркость экрана и отдохнуть от активных занятий.</p>
-</div>
+ <div class="card">
+  <h2>🔥 Твоя серия</h2>
+  <div class="big" id="streak">0 дней</div>
+  <div class="muted">Дни с заполненной записью сна</div>
+ </div>
+
+ <div class="card">
+  <h2>✨ Совет дня</h2>
+  <p id="dailyTip"></p>
+  <button class="secondary" onclick="showPage('tips')">Все советы</button>
+ </div>
+</section>
+
+<!-- ДНЕВНИК -->
+<section class="page" id="diary">
+ <h2>📖 Дневник сна</h2>
+ <p class="muted">Записывай каждую ночь, чтобы замечать изменения и лучше понимать свой режим.</p>
+
+ <div class="card">
+  <h3>Новая запись</h3>
+  <label>Дата пробуждения</label>
+  <input type="date" id="sleepDate">
+
+  <div class="row">
+   <div><label>Лёг спать</label><input type="time" id="bed" value="23:00"></div>
+   <div><label>Примерно заснул</label><input type="time" id="fell" value="23:15"></div>
+  </div>
+  <label>Проснулся</label>
+  <input type="time" id="wake" value="07:00">
+
+  <label>Сколько раз просыпался ночью?</label>
+  <select id="awakenings">
+   <option value="0">Ни разу</option>
+   <option value="1">1 раз</option>
+   <option value="2">2 раза</option>
+   <option value="3">3 раза</option>
+   <option value="4">4 раза и более</option>
+  </select>
+
+  <label>Качество сна</label>
+  <select id="quality">
+   <option value="5">Отличное ⭐⭐⭐⭐⭐</option>
+   <option value="4">Хорошее ⭐⭐⭐⭐</option>
+   <option value="3" selected>Нормальное ⭐⭐⭐</option>
+   <option value="2">Плохое ⭐⭐</option>
+   <option value="1">Очень плохое ⭐</option>
+  </select>
+
+  <label>Самочувствие утром</label>
+  <select id="mood">
+   <option>Отличное</option>
+   <option>Хорошее</option>
+   <option>Нормальное</option>
+   <option>Усталость</option>
+   <option>Сонливость</option>
+  </select>
+
+  <label>Заметки о ночи</label>
+  <textarea id="notes" placeholder="Например: долго засыпал, поздно пользовался телефоном..."></textarea>
+
+  <button style="width:100%" onclick="addRecord()">Сохранить запись</button>
+ </div>
+
+ <h2>История сна</h2>
+ <div id="history" class="muted">Здесь появятся твои записи.</div>
+</section>
+
+<!-- СТАТИСТИКА -->
+<section class="page" id="stats">
+ <h2>📊 Статистика</h2>
+ <div class="card">
+  <div class="muted">Средняя продолжительность сна за 7 последних дней</div>
+  <div class="big" id="average">—</div>
+  <div class="muted" id="recordCount">Записей: 0</div>
+ </div>
+ <div class="card">
+  <h3>Продолжительность по дням</h3>
+  <div class="barwrap" id="chart"></div>
+  <div class="small">График последних семи дат с записями</div>
+ </div>
+ <div class="card">
+  <h3>Твоя неделя</h3>
+  <div class="stat"><span>Лучшая ночь</span><b id="best">—</b></div>
+  <div class="stat"><span>Средняя оценка сна</span><b id="avgQuality">—</b></div>
+  <div class="stat"><span>Среднее время сна</span><b id="avgTime">—</b></div>
+  <div class="stat"><span>Заполнено ночей</span><b id="weekCount">0</b></div>
+ </div>
+ <div class="card">
+  <h3>📝 Недельный отчёт</h3>
+  <p class="muted" id="report">Добавь записи, чтобы получить отчёт.</p>
+ </div>
+ <button style="width:100%" onclick="exportData()">Экспортировать записи</button>
+</section>
+
+<!-- СОВЕТЫ -->
+<section class="page" id="tips">
+ <h2>🧠 Здоровый сон</h2>
+ <p class="muted">Небольшие привычки, которые помогают наладить режим.</p>
+
+ <div class="tip"><b>⏰ Постоянный график</b><p>Старайся ложиться и вставать примерно в одно время, включая выходные.</p></div>
+ <div class="tip"><b>📱 Экраны вечером</b><p>За некоторое время до сна уменьши яркость экрана и отложи активные занятия в телефоне.</p></div>
+ <div class="tip"><b>☀️ Утренний свет</b><p>После пробуждения выходи на дневной свет. Это помогает организму поддерживать суточный ритм.</p></div>
+ <div class="tip"><b>🌡️ Температура</b><p>Сделай спальню комфортной, тихой и достаточно прохладной.</p></div>
+ <div class="tip"><b>☕ Кофеин</b><p>Кофе, энергетики и крепкий чай могут мешать засыпанию. Избегай кофеина во второй половине дня.</p></div>
+ <div class="tip"><b>🏃 Активность</b><p>Регулярная дневная активность полезна для сна. Перед сном выбирай спокойные занятия.</p></div>
+ <div class="tip"><b>🍽️ Питание</b><p>Не переедай непосредственно перед сном. Если голоден, подойдёт лёгкий перекус.</p></div>
+ <div class="tip"><b>🛏️ Кровать</b><p>По возможности используй кровать преимущественно для сна и отдыха.</p></div>
+ <div class="tip"><b>🧘 Расслабление</b><p>Попробуй спокойное дыхание, чтение или тихую музыку перед сном.</p></div>
+ <div class="tip"><b>💤 Достаточная продолжительность</b><p>Подросткам 13–17 лет обычно рекомендуют 8–10 часов сна в сутки.</p></div>
+ <div class="tip"><b>🌙 Не заставляй себя уснуть</b><p>Если сон не приходит, попробуй спокойное занятие при приглушённом свете, а затем вернись в постель.</p></div>
+ <div class="tip"><b>📔 Наблюдай за собой</b><p>Записывай сон и самочувствие. Так легче заметить, какие привычки помогают тебе отдыхать.</p></div>
+
+ <div class="card">
+  <h3>🌬️ Дыхательная практика</h3>
+  <p class="muted">Попробуй спокойное дыхание: мягкий вдох и более длинный, комфортный выдох. Не нужно задерживать дыхание.</p>
+  <div class="big" id="breathText" style="font-size:27px">Готов?</div>
+  <button style="width:100%" onclick="breathing()">Начать практику</button>
+ </div>
+</section>
+
+<!-- НАСТРОЙКИ -->
+<section class="page" id="settings">
+ <h2>⚙️ Настройки</h2>
+ <div class="card">
+  <h3>Мой режим</h3>
+  <label>Время отхода ко сну</label>
+  <input type="time" id="settingBed" value="23:00">
+  <label>Время пробуждения</label>
+  <input type="time" id="settingWake" value="07:00">
+  <label>Цель сна (часы)</label>
+  <select id="goal">
+   <option value="8">8 часов</option>
+   <option value="9" selected>9 часов</option>
+   <option value="10">10 часов</option>
+  </select>
+  <button style="width:100%" onclick="saveSettings()">Сохранить настройки</button>
+ </div>
+
+ <div class="card">
+  <h3>⏰ Напоминание</h3>
+  <label>За сколько минут до сна?</label>
+  <select id="reminder">
+   <option value="15">15 минут</option>
+   <option value="30" selected>30 минут</option>
+   <option value="45">45 минут</option>
+   <option value="60">60 минут</option>
+  </select>
+  <button style="width:100%" onclick="enableReminder()">Разрешить уведомления</button>
+  <p class="muted">Для напоминания сайт должен быть открыт. Браузер может ограничивать уведомления в фоне.</p>
+ </div>
+
+ <div class="card">
+  <h3>💾 Данные</h3>
+  <p class="muted">Записи хранятся локально в браузере на этом устройстве.</p>
+  <button class="secondary" style="width:100%" onclick="exportData()">Скачать резервную копию</button>
+  <button class="danger" style="width:100%" onclick="clearData()">Удалить все записи</button>
+ </div>
+ <p class="small">Тихая ночь · Версия 2.0</p>
+</section>
+
+<nav class="tabbar">
+ <button class="tab active" data-page="home" onclick="showPage('home')"><span>🏠</span>Главная</button>
+ <button class="tab" data-page="diary" onclick="showPage('diary')"><span>📖</span>Дневник</button>
+ <button class="tab" data-page="stats" onclick="showPage('stats')"><span>📊</span>Статистика</button>
+ <button class="tab" data-page="tips" onclick="showPage('tips')"><span>🧠</span>Советы</button>
+ <button class="tab" data-page="settings" onclick="showPage('settings')"><span>⚙️</span>Настройки</button>
+</nav>
+<div id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-function update(){
-const d=new Date();
-$('clock').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-$('date').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+const DB='quietNightRecords';
+const SET='quietNightSettings';
+
+let records=JSON.parse(localStorage.getItem(DB)||'[]');
+let settings=JSON.parse(localStorage.getItem(SET)||'{"bed":"23:00","wake":"07:00","goal":9,"reminder":30}');
+let reminderTimer=null;
+let breathTimer=null;
+
+function todayKey(){
+ let d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function calc(){
-let [bh,bm]=$('bed').value.split(':').map(Number);
-let [wh,wm]=$('wake').value.split(':').map(Number);
-let a=bh*60+bm,b=wh*60+wm;
-let diff=(b-a+1440)%1440;
-$('duration').textContent=Math.floor(diff/60)+' ч '+diff%60+' мин';
+function dateText(s){
+ return new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 }
-function save(){
-localStorage.setItem('bed',$('bed').value);
-localStorage.setItem('wake',$('wake').value);
-calc();
-alert('Режим сна сохранён!');
+function duration(a,b){
+ let [h,m]=a.split(':').map(Number);
+ let [x,y]=b.split(':').map(Number);
+ return ((x*60+y-h*60-m+1440)%1440);
 }
-function notify(){
-if(!('Notification' in window)){alert('Уведомления не поддерживаются браузером');return}
-Notification.requestPermission().then(p=>{
-alert(p==='granted'?'Разрешение получено. Для напоминаний приложение должно быть открыто.':'Разрешение не получено.');
-});
+function formatMinutes(n){
+ return Math.floor(n/60)+' ч '+n%60+' мин';
 }
-$('bed').value=localStorage.getItem('bed')||'23:00';
-$('wake').value=localStorage.getItem('wake')||'07:00';
-$('bed').addEventListener('change',calc);
-$('wake').addEventListener('change',calc);
-update();calc();setInterval(update,1000);
+function toast(t){
+ $('toast').textContent=t;
+ $('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',2600);
+}
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ $(name).classList.add('active');
+ document.querySelector('[data-page="'+name+'"]').classList.add('active');
+ if(name==='stats')renderStats();
+ if(name==='diary')renderHistory();
+ if(name==='home')renderHome();
+ window.scrollTo(0,0);
+}
+function updateClock(){
+ let d=new Date();
+ $('clock').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+ $('today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+}
+function saveDB(){
+ localStorage.setItem(DB,JSON.stringify(records));
+}
+function saveSettings(){
+ settings={
+ bed:$('settingBed').value,
+ wake:$('settingWake').value,
+ goal:Number($('goal').value),
+ reminder:Number($('reminder').value)
+ };
+ localStorage.setItem(SET,JSON.stringify(settings));
+ renderHome();
+ toast('Настройки сохранены!');
+}
+function renderHome(){
+ $('homeBed').textContent=settings.bed;
+ $('homeWake').textContent=settings.wake;
+ $('homeGoal').textContent=settings.goal+' ч';
+ let sorted=[...records].sort((a,b)=>b.date.localeCompare(a.date));
+ let last=sorted[0];
+ $('lastRecord').textContent=last?
+ dateText(last.date)+' · '+formatMinutes(last.minutes)+' · '+last.mood:
+ 'Пока записей нет. Добавь первую ночь в дневнике.';
+ let count=0;
+ let day=new Date();
+ let keys=new Set(records.map(r=>r.date));
+ while(keys.has(day.toISOString().slice(0,10))){
+  count++;
+  day.setDate(day.getDate()-1);
+ }
+ $('streak').textContent=count+' '+(count===1?'день':count>=2&&count<=4?'дня':'дней');
+}
+function addRecord(){
+ let date=$('sleepDate').value;
+ let bed=$('fell').value;
+ let wake=$('wake').value;
+ if(!date||!bed||!wake){toast('Заполни дату и время сна');return}
+ let mins=duration(bed,wake);
+ if(mins===0){toast('Проверь время сна и пробуждения');return}
+ let item={
+ date,
+ bed:$('bed').value,
+ fell:bed,
+ wake,
+ minutes:mins,
+ awakenings:Number($('awakenings').value),
+ quality:Number($('quality').value),
+ mood:$('mood').value,
+ notes:$('notes').value
+ };
+ let index=records.findIndex(r=>r.date===date);
+ if(index>=0){
+  if(!confirm('За эту дату уже есть запись. Заменить её?'))return;
+  records[index]=item;
+ }else records.push(item);
+ records.sort((a,b)=>b.date.localeCompare(a.date));
+ saveDB();
+ renderHistory();
+ renderHome();
+ toast('Запись сохранена!');
+}
+function renderHistory(){
+ let el=$('history');
+ if(!records.length){el.textContent='Здесь появятся твои записи.';return}
+ el.innerHTML='';
+ [...records].sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{
+  let div=document.createElement('div');
+  div.className='record';
+  let title=document.createElement('b');
+  title.textContent=dateText(r.date)+' · '+formatMinutes(r.minutes);
+  let detail=document.createElement('p');
+  detail.className='small';
+  detail.textContent='Сон: '+r.fell+' — '+r.wake+' · Оценка: '+r.quality+'/5 · '+r.mood+' · Пробуждений: '+r.awakenings;
+  let note=document.createElement('p');
+  note.className='small';
+  note.textContent=r.notes||'Без заметок';
+  let del=document.createElement('button');
+  del.className='secondary';
+  del.textContent='Удалить запись';
+  del.onclick=()=>{
+   if(confirm('Удалить эту запись?')){
+    records=records.filter(x=>x.date!==r.date);
+    saveDB();renderHistory();renderHome();
+   }
+  };
+  div.append(title,detail,note,del);
+  el.append(div);
+ });
+}
+function renderStats(){
+ let week=records.filter(r=>{
+  let diff=(new Date(todayKey()+'T12:00:00')-new Date(r.date+'T12:00:00'))/86400000;
+  return diff>=0&&diff<7;
+ });
+ let total=week.reduce((s,r)=>s+r.minutes,0);
+ let avg=week.length?Math.round(total/week.length):0;
+ $('average').textContent=week.length?formatMinutes(avg):'—';
+ $('recordCount').textContent='Всего записей: '+records.length;
+ $('weekCount').textContent=week.length;
+ $('avgQuality').textContent=week.length?(week.reduce((s,r)=>s+r.quality,0)/week.length).toFixed(1)+'/5':'—';
+ $('avgTime').textContent=week.length?formatMinutes(avg):'—';
+ let best=[...week].sort((a,b)=>b.minutes-a.minutes)[0];
+ $('best').textContent=best?dateText(best.date)+' · '+formatMinutes(best.minutes):'—';
+ let days=[...week].sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);
+ let chart=$('chart');chart.innerHTML='';
+ days.forEach(r=>{
+  let item=document.createElement('div');item.className='baritem';
+  let bar=document.createElement('div');bar.className='bar';
+  bar.style.height=Math.max(3,Math.min(100,r.minutes/600*100))+'px';
+  bar.title=formatMinutes(r.minutes);
+  let label=document.createElement('div');
+  label.textContent=new Date(r.date+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short'});
+  item.append(bar,label);chart.append(item);
+ });
+ if(!week.length){
+  chart.textContent='Пока недостаточно данных.';
+  $('report').textContent='Добавь записи в дневник, и здесь появится недельный отчёт.';
+ }else{
+  let percent=Math.round(week.filter(r=>r.minutes>=settings.goal*60).length/week.length*100);
+  $('report').textContent='За последние семь дней ты записал '+week.length+' ночей. Средняя продолжительность сна — '+formatMinutes(avg)+'. В '+percent+'% записанных ночей продолжительность достигла твоей цели. Продолжай наблюдать за своим режимом!';
+ }
+}
+function exportData(){
+ let data={settings,records};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement('a');
+ a.href=url;a.download='tikhaya-noch-backup.json';a.click();
+ URL.revokeObjectURL(url);
+ toast('Резервная копия подготовлена');
+}
+function clearData(){
+ if(!confirm('Удалить ВСЕ записи сна? Это действие нельзя отменить.'))return;
+ records=[];
+ saveDB();renderHistory();renderHome();renderStats();
+ toast('Записи удалены');
+}
+function enableReminder(){
+ if(!('Notification' in window)){toast('Уведомления не поддерживаются');return}
+ Notification.requestPermission().then(p=>{
+  if(p==='granted'){
+   toast('Разрешение получено. Напоминание работает, пока сайт открыт.');
+   startReminder();
+  }else toast('Разрешение на уведомления не получено');
+ });
+}
+function startReminder(){
+ if(reminderTimer)clearInterval(reminderTimer);
+ reminderTimer=setInterval(()=>{
+  if(Notification.permission!=='granted')return;
+  let now=new Date();
+  let [h,m]=settings.bed.split(':').map(Number);
+  let target=(h*60+m-settings.reminder+1440)%1440;
+  if(now.getHours()*60+now.getMinutes()===target&&now.getSeconds()<5){
+   let key='quietReminder'+todayKey();
+   if(!sessionStorage.getItem(key)){
+    new Notification('Тихая ночь',{body:'Пора готовиться ко сну 🌙'});
+    sessionStorage.setItem(key,'1');
+   }
+  }
+ },1000);
+}
+function breathing(){
+ if(breathTimer){clearInterval(breathTimer);breathTimer=null;$('breathText').textContent='Практика остановлена';return}
+ let steps=['Спокойный вдох','Мягкий выдох'];
+ let i=0;
+ $('breathText').textContent=steps[i];
+ breathTimer=setInterval(()=>{
+  i=(i+1)%2;
+  $('breathText').textContent=steps[i];
+ },4000);
+}
+let tips=[
+ 'Старайся соблюдать постоянный график сна.',
+ 'Утренний дневной свет помогает настроить внутренние часы.',
+ 'Сделай спальню тихой и комфортной.',
+ 'Снизь яркость экрана перед сном.',
+ 'Не забывай о регулярной физической активности.',
+ 'Избегай кофеина во второй половине дня.',
+ 'Спокойное чтение может стать хорошим вечерним ритуалом.'
+];
+$('dailyTip').textContent=tips[new Date().getDay()];
+$('sleepDate').value=todayKey();
+$('settingBed').value=settings.bed;
+$('settingWake').value=settings.wake;
+$('goal').value=settings.goal;
+$('reminder').value=settings.reminder;
+$('bed').value=settings.bed;
+$('wake').value=settings.wake;
+$('sleepDate').value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+updateClock();
+setInterval(updateClock,1000);
+renderHome();
+renderHistory();
 </script>
 </body>
 </html>
-
 
