@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121c">
+<title>Тихая ночь</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121c;color:#f5f5fa;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px}
+h1{font-size:30px;margin-bottom:5px}
+.sub{color:#9295a8}
+.card{background:#1b1e2c;border-radius:20px;padding:20px;margin:18px 0}
+.time{font-size:43px;font-weight:700;margin:15px 0}
+button{background:#8c82ed;color:white;border:0;padding:14px;border-radius:13px;font-size:16px;width:100%;margin-top:12px}
+input{background:#292d40;color:white;border:1px solid #444960;padding:12px;border-radius:10px;font-size:17px;width:100%;margin-top:10px}
+.stat{display:flex;justify-content:space-between;margin:13px 0;color:#c9cadd}
+</style>
+</head>
+<body>
+<h1>🌙 Тихая ночь</h1>
+<div class="sub" id="date"></div>
+
+<div class="card">
+<div class="sub">Текущее время</div>
+<div class="time" id="clock">00:00</div>
+<div class="sub">Пусть сегодня будет спокойная ночь.</div>
+</div>
+
+<div class="card">
+<h3>🌙 План сна</h3>
+<label>Во сколько ложишься?</label>
+<input type="time" id="bed" value="23:00">
+<label>Во сколько просыпаешься?</label>
+<input type="time" id="wake" value="07:00">
+<button onclick="save()">Сохранить режим</button>
+</div>
+
+<div class="card">
+<h3>📊 Продолжительность сна</h3>
+<div class="time" id="duration">8 ч 00 мин</div>
+<div class="sub">Твоя запланированная продолжительность сна</div>
+</div>
+
+<div class="card">
+<h3>⏰ Напоминание</h3>
+<div class="sub">Время напоминания перед сном</div>
+<input type="number" id="reminder" value="30" min="0" max="180">
+<div class="sub">Минут до сна</div>
+<button onclick="notify()">Включить уведомления</button>
+</div>
+
+<div class="card">
+<h3>✨ Совет на ночь</h3>
+<p id="tip">За час до сна постарайся снизить яркость экрана и отдохнуть от активных занятий.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+const d=new Date();
+$('clock').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+$('date').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+}
+function calc(){
+let [bh,bm]=$('bed').value.split(':').map(Number);
+let [wh,wm]=$('wake').value.split(':').map(Number);
+let a=bh*60+bm,b=wh*60+wm;
+let diff=(b-a+1440)%1440;
+$('duration').textContent=Math.floor(diff/60)+' ч '+diff%60+' мин';
+}
+function save(){
+localStorage.setItem('bed',$('bed').value);
+localStorage.setItem('wake',$('wake').value);
+calc();
+alert('Режим сна сохранён!');
+}
+function notify(){
+if(!('Notification' in window)){alert('Уведомления не поддерживаются браузером');return}
+Notification.requestPermission().then(p=>{
+alert(p==='granted'?'Разрешение получено. Для напоминаний приложение должно быть открыто.':'Разрешение не получено.');
+});
+}
+$('bed').value=localStorage.getItem('bed')||'23:00';
+$('wake').value=localStorage.getItem('wake')||'07:00';
+$('bed').addEventListener('change',calc);
+$('wake').addEventListener('change',calc);
+update();calc();setInterval(update,1000);
+</script>
+</body>
+</html>
+
+
